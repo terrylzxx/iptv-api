@@ -206,7 +206,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy-pages:
-    needs: [generate, publish-release]
+    needs: [generate]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -256,6 +256,9 @@ jobs:
               "$pages_link"
           fi
 
+          # GitHub Releases rejects zero-byte assets with "Bad Content-Length".
+          # Drop empty log files before creating the release.
+          find release-assets -maxdepth 1 -type f -size 0 -print -delete
           mapfile -d '' local_assets < <(find release-assets -maxdepth 1 -type f -print0 | sort -z)
           gh release create "$RELEASE_TAG" "${local_assets[@]}" \
             --repo "$GITHUB_REPOSITORY" \
