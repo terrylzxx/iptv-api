@@ -42,9 +42,10 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Load upstream configuration
-        if: github.repository_owner == 'Guovin'
         run: |
-          git fetch --depth=1 origin gd
+          git remote add upstream https://github.com/Guovin/iptv-api.git || \
+            git remote set-url upstream https://github.com/Guovin/iptv-api.git
+          git fetch --depth=1 upstream gd
           git archive FETCH_HEAD config | tar -x
 
       - name: Record checked-out revision and state key
